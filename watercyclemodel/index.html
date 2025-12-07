@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>水循環交互式模型 (影片背景)</title>
+    <style>
+        /* CSS 樣式區塊 */
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f4f7f9;
+            padding-top: 20px;
+            margin: 0;
+        }
+
+        h1 {
+            color: #004a99;
+        }
+
+        #scene-container {
+            /* 容器設定 */
+            width: 90%; 
+            max-width: 1200px; 
+            height: 600px; 
+            border: 3px solid #ccc;
+            position: relative;
+            overflow: hidden;
+            margin-top: 20px;
+            /* 移除原有的背景圖片屬性 */
+            background-color: #000; /* 設定黑色，避免影片加載前閃爍 */
+        }
+        
+        /* 新增：影片背景樣式 */
+        #background-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: 1; /* 影片在底部 */
+            transform: translate(-50%, -50%);
+            /* 確保影片能覆蓋容器，類似 background-size: cover */
+            object-fit: cover;
+        }
+
+        #cycle-scene {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            z-index: 10; /* 確保交互標籤在影片之上 */
+        }
+
+        /* 所有循環元素和過程的通用樣式 */
+        .element, .process {
+            position: absolute;
+            padding: 8px 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            color: white; /* 考慮到影片背景顏色較深，標籤文本改回白色 */
+            background-color: rgba(0, 0, 0, 0.6); /* 半透明黑色背景，提高可讀性 */
+            box-shadow: 1px 1px 4px rgba(255, 255, 255, 0.4);
+            transition: transform 0.3s, background-color 0.3s, color 0.3s;
+            font-size: 0.9em;
+            line-height: 1.2;
+            cursor: pointer; 
+        }
+
+        .interactive:hover {
+            background-color: rgba(255, 255, 0, 0.95); /* 懸停時亮黃色突出 */
+            color: black; /* 懸停時文本顏色改為黑色 */
+            box-shadow: 0 0 10px rgba(255, 255, 0, 1); 
+            z-index: 20; 
+            transform: scale(1.05); 
+        }
+
+        /* 元素與過程的精確定位 (保持不變) */
+        
+        /* 1. 海洋 (Ocean) */
+        .ocean { bottom: 50px; left: 5%; width: 120px; }
+
+        /* 2. 蒸發 (Evaporation) - 海面 */
+        .evaporation { bottom: 200px; left: 15%; width: 100px; }
+        
+        /* 2.5 昇華 (Sublimation) - 山頂雪地 */
+        .sublimation { top: 150px; right: 15%; width: 100px; }
+
+        /* 3. 雲 / 凝結 (Cloud / Condensation) */
+        .cloud { top: 50px; left: 35%; width: 150px; }
+
+        /* 4. 降水 (Precipitation) */
+        .precipitation { top: 200px; left: 50%; width: 100px; }
+
+        /* 5. 地表逕流/河川 (Runoff/River) */
+        .runoff { bottom: 250px; left: 50%; width: 150px; }
+
+        /* 6. 滲入地下 (Infiltration) */
+        .infiltration { bottom: 180px; right: 35%; width: 100px; }
+        
+        /* 6.5 地下水儲存 (Groundwater Storage) */
+        .groundwater { bottom: 80px; right: 20%; width: 200px; }
+        
+        /* 6.7 地下水流動 (Groundwater Flow) */
+        .groundwater-flow { bottom: 90px; left: 30%; width: 100px; }
+
+
+        /* 7. 返回海洋 (Return to Ocean) */
+        .return-to-ocean { bottom: 150px; left: 25%; width: 100px; }
+
+        /* 提示框樣式 - 保持不變 */
+        #tooltip {
+            position: fixed; 
+            background-color: rgba(255, 255, 255, 0.9); /* 提示框顏色改為淺色 */
+            color: black; /* 提示框文字改為黑色 */
+            padding: 12px;
+            border-radius: 5px;
+            pointer-events: none; 
+            opacity: 0;
+            transition: opacity 0.2s;
+            max-width: 300px;
+            z-index: 3000;
+            line-height: 1.4;
+            text-align: left;
+            font-size: 1em;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🌎 水循環 (Hydrologic Cycle) 交互模型</h1>
+    <p>請將滑鼠移到場景中的各個階段標籤上，以查看詳細說明。</p>
+
+    <div id="scene-container">
+        
+        <video autoplay loop muted playsinline id="background-video">
+            <source src="watermarked-a1197ff4-2bc8-4810-92fb-dcc71502fc9f.mp4" type="video/mp4">
+            您的瀏覽器不支持視頻標籤。
+        </video>
+
+        <div id="cycle-scene">
+
+            <div class="element ocean interactive" data-concept="**海洋 (液體)**：地球上最大的水體儲存庫，是水循環的起點和終點。">
+                🌊 海洋 (液體)
+            </div>
+
+            <div class="process evaporation interactive" data-concept="**蒸發**：太陽能將液態水轉化為水蒸氣（氣體），上升到大氣中。">
+                蒸發
+            </div>
+            
+            <div class="process sublimation interactive" data-concept="**昇華**：固態水（冰或雪）在沒有經過液態的情況下，直接轉化為水蒸氣（氣體）。">
+                ↗️ 昇華 (固體→氣體)
+            </div>
+
+            <div class="element cloud interactive" data-concept="**凝結**：上升的水蒸氣（氣體）在高空遇冷凝結成微小水滴或冰晶（液體/固體），形成雲。">
+                ☁️ 雲 / 凝結
+            </div>
+
+            <div class="process precipitation interactive" data-concept="**降水**：雲中的水滴或冰晶聚集到一定重量後，以雨（液體）、雪（固體）等形式降落。">
+                ⬇️ 降水 (液體/固體)
+            </div>
+
+            <div class="element runoff interactive" data-concept="**地表逕流/河流 (液體)**：降水後，水沿著地面流動（逕流），匯入河流、湖泊。">
+                🏞️ 逕流/河川
+            </div>
+
+            <div class="process infiltration interactive" data-concept="**滲入地下**：地表水滲入土壤和岩石層，補充地下水儲層。">
+                ↘️ 滲入
+            </div>
+            
+            <div class="element groundwater interactive" data-concept="**地下水儲存 (液體)**：滲入的水儲存在土壤和岩石孔隙中，是重要的淡水資源。">
+                🕳️ 地下水
+            </div>
+            
+            <div class="process groundwater-flow interactive" data-concept="**地下水流動**：地下水在重力作用下緩慢流動，最終會滲出地面或進入海洋。">
+                地下水流動
+            </div>
+
+
+            <div class="process return-to-ocean interactive" data-concept="**回歸大海**：地表逕流和地下水流動最終將水帶回海洋，完成循環。">
+                ➡️ 回歸
+            </div>
+
+        </div>
+    </div>
+
+    <div id="tooltip"></div>
+
+    <script>
+        // JavaScript 交互腳本區塊 - 保持不變
+        document.addEventListener('DOMContentLoaded', () => {
+            const interactiveElements = document.querySelectorAll('.interactive');
+            const tooltip = document.getElementById('tooltip');
+
+            interactiveElements.forEach(element => {
+                // 滑鼠進入事件
+                element.addEventListener('mouseenter', (event) => {
+                    const concept = element.getAttribute('data-concept');
+                    if (concept) {
+                        tooltip.innerHTML = concept; 
+                        tooltip.style.opacity = 1;
+                    }
+                });
+
+                // 滑鼠移動事件
+                element.addEventListener('mousemove', (event) => {
+                    // 計算滑鼠位置，確保提示框在滑鼠旁邊
+                    let x = event.clientX + 10;
+                    let y = event.clientY + 10;
+                    
+                    // 避免提示框超出右邊或底邊
+                    if (x + tooltip.offsetWidth > window.innerWidth) {
+                        x = event.clientX - tooltip.offsetWidth - 10;
+                    }
+                    if (y + tooltip.offsetHeight > window.innerHeight) {
+                        y = event.clientY - tooltip.offsetHeight - 10;
+                    }
+
+                    tooltip.style.left = `${x}px`;
+                    tooltip.style.top = `${y}px`;
+                });
+
+                // 滑鼠離開事件
+                element.addEventListener('mouseleave', () => {
+                    tooltip.style.opacity = 0;
+                });
+            });
+        });
+    </script>
+</body>
+</html>
